@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Felix Mross - Jazzpianist Berlin</title>
 <meta name="description" content="Felix Mross - Jazzpianist für Events in Berlin. Buchung, Musik und Informationen.">
+<link rel="alternate" hreflang="de" href="https://www.felixmross.de/">
+<link rel="alternate" hreflang="en" href="https://www.felixmross.de/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.felixmross.de/en/">
+<script>
+// Sprache nach Land: Deutschland, Oesterreich, Schweiz, Liechtenstein = Deutsch, sonst Englisch.
+// Das Land kommt aus der Zeitzone des Geraets, es werden keine Daten verschickt. Eigene Wahl geht vor.
+(function(){
+var wahl=null;try{wahl=localStorage.getItem('sprache')}catch(e){}
+if(!wahl&&document.referrer.indexOf(location.origin+'/')===0)wahl='de';
+if(!wahl){
+if(/bot|crawl|spider|slurp|preview|externalhit/i.test(navigator.userAgent))return;
+var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+if(z.indexOf('/')<0||z.indexOf('Etc/')===0)return;
+wahl=/^Europe\/(Berlin|Busingen|Vienna|Zurich|Vaduz)$/.test(z)?'de':'en';
+}
+if(wahl==='en')location.replace('en/'+location.hash);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -126,10 +144,23 @@ text-align: center !important;
 .nav__list{gap:10px}
 .nav__link{font-size:10px}
 }
+
+/* Sprachwahl: schwebt in der Leiste, veraendert das Layout nicht */
+.lang{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex}
+.lang a{display:block;padding:6px 3px}
+.lang svg{display:block;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.2);opacity:.6;transition:opacity .2s ease}
+.lang a:hover svg{opacity:1}
+.lang a[aria-current] svg{opacity:1;box-shadow:0 0 0 1px #fff,0 0 0 2px #0f0f0f}
+.lang a:focus-visible{outline:2px solid #2f6fed}
+/* Handy: neben der zweiten Menuezeile */
+@media(min-width:346px) and (max-width:560px){.lang{top:auto;bottom:10px;transform:none}}
+/* Leiste randvoll: direkt darunter */
+@media(max-width:345px),(min-width:561px) and (max-width:689px),(min-width:769px) and (max-width:919px){.lang{top:calc(100% + 6px);transform:none;padding:0 3px;border-radius:14px;background:rgba(255,255,255,.9)}}
 </style>
 </head>
 <body>
 <nav class="nav">
+<div class="lang" role="group" aria-label="Sprache"><a href="./" lang="de" hreflang="de" title="Deutsch" aria-label="Deutsch" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M0 0h24v8H0z"/><path fill="#d00" d="M0 8h24v8H0z"/><path fill="#ffce00" d="M0 16h24v8H0z"/></svg></a><a href="en/" lang="en" hreflang="en" title="English" aria-label="English"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#012169" d="M0 0h24v24H0z"/><path stroke="#fff" stroke-width="5" d="M0 0l24 24M24 0L0 24"/><path stroke="#c8102e" stroke-width="2" d="M0 0l24 24M24 0L0 24"/><path stroke="#fff" stroke-width="8" d="M12 0v24M0 12h24"/><path stroke="#c8102e" stroke-width="4.6" d="M12 0v24M0 12h24"/></svg></a></div>
 <ul class="nav__list">
 <li><a href="#video" class="nav__link">Video</a></li>
 <li><a href="#about" class="nav__link">Über mich</a></li>
@@ -440,6 +471,16 @@ function toggleAccordion(button) {
     }
 }
 
+</script>
+<script>
+document.querySelectorAll('.lang a').forEach(function(a){a.addEventListener('click',function(e){
+try{localStorage.setItem('sprache',a.lang)}catch(x){}
+if(a.hasAttribute('aria-current')){e.preventDefault();return}
+if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+// an derselben Stelle der Seite bleiben
+var hier='';document.querySelectorAll('section[id]').forEach(function(s){if(s.getBoundingClientRect().top<=innerHeight*.35)hier=s.id});
+if(hier&&hier!=='top'){e.preventDefault();location.href=a.href+'#'+hier}
+})});
 </script>
 </body>
 </html>
