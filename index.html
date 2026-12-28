@@ -412,6 +412,22 @@ var observer=new IntersectionObserver(function(entries){entries.forEach(function
 document.querySelectorAll('.fade-in').forEach(function(el){observer.observe(el)});
 document.querySelectorAll('a[href^="#"]').forEach(function(anchor){anchor.addEventListener('click',function(e){e.preventDefault();var target=document.querySelector(this.getAttribute('href'));if(target)target.scrollIntoView({behavior:'smooth',block:'start'})})});
 
+// YouTube-Videos direkt auf der Seite abspielen (Player laedt erst beim Klick)
+document.querySelectorAll('.video-thumb').forEach(function(link){link.addEventListener('click',function(e){
+    if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+    e.preventDefault();
+    document.querySelectorAll('.video-grid__item iframe').forEach(function(old){old.previousElementSibling.style.display='';old.remove()});
+    var f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/'+new URL(link.href).searchParams.get('v')+'?autoplay=1&playsinline=1&rel=0';
+    f.title='YouTube-Video';
+    f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen=true;
+    f.referrerPolicy='strict-origin-when-cross-origin';
+    link.style.display='none';
+    link.after(f);
+    f.focus();
+})});
+
 // Accordion Functionality
 function toggleAccordion(button) {
     var content = button.nextElementSibling;
